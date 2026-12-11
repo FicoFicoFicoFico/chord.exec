@@ -85,14 +85,14 @@ header {
 }
 .mode { --accent: var(--mint); }
 .choices input:checked + span, .switch button[aria-pressed=true],
-.tiles .tile[aria-pressed=true], #types button[aria-pressed=true],
+.tiles .tile[aria-pressed=true], :is(#types, #filters) button[aria-pressed=true],
 #variation[aria-pressed=true], .fret-ranges button[aria-pressed=true],
 .scale-type button[aria-pressed=true], #enter {
   background: var(--lens), var(--accent); color: #062634;
   border-color: var(--accent); box-shadow: inset 0 1px 1px #ffffff9e, 0 2px 5px #00172270;
 }
 #enter { --accent: var(--citron); }
-#back:hover, #all-progressions:hover, .tile:hover, #types button:hover { background-color: #1c5064; }
+#back:hover, #all-progressions:hover, .tile:hover, :is(#types, #filters) button:hover { background-color: #1c5064; }
 .finder-intro .finder-link:hover { color: #fff; background: var(--surface-light), #176071; }
 #scale-map, .finder-scroll {
   background: linear-gradient(180deg, rgb(25 57 73 / 90%), rgb(16 47 62 / 92%));

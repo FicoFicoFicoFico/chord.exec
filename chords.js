@@ -4,89 +4,6 @@ function shape(name, frets, fingers) {
   return { name, frets, fingers };
 }
 
-// Standard-tuning review set. Each group runs from open/low to high position.
-const reviewedGuitarShapes = {
-  G: {
-    main: [
-      shape("Open G", [3,2,0,0,0,3], [3,2,0,0,0,4]),
-      shape("3rd fret · E-shape barre", [3,5,5,4,3,3], [1,3,4,2,1,1]),
-      shape("5th fret · D shape", [-1,-1,5,7,8,7], [0,0,1,2,4,3]),
-      shape("7th fret · C shape", [-1,10,9,7,8,7], [0,4,3,1,2,1]),
-      shape("10th fret · A-shape barre", [-1,10,12,12,12,10], [0,1,2,3,4,1])
-    ],
-    more: [
-      shape("Open G · doubled fifth", [3,2,0,0,3,3], [2,1,0,0,3,4]),
-      shape("3rd fret · upper-string triad", [-1,-1,-1,4,3,3], [0,0,0,2,1,1])
-    ]
-  },
-  Gm: {
-    main: [
-      shape("3rd fret · Em-shape barre", [3,5,5,3,3,3], [1,3,4,1,1,1]),
-      shape("3rd fret · four-string grip", [-1,-1,5,3,3,3], [0,0,3,1,1,1]),
-      shape("5th fret · Dm shape", [-1,-1,5,7,8,6], [0,0,1,3,4,2]),
-      shape("10th fret · Am-shape barre", [-1,10,12,12,11,10], [0,1,3,4,2,1])
-    ],
-    more: [
-      shape("Open D bass · partial barre", [-1,-1,0,3,3,3], [0,0,0,1,1,1]),
-      shape("6th fret · upper-string triad", [-1,-1,-1,7,8,6], [0,0,0,2,3,1])
-    ]
-  },
-  Gmaj7: {
-    main: [
-      shape("Open Gmaj7", [3,2,0,0,0,2], [3,2,0,0,0,1]),
-      shape("2nd fret · four-string grip", [-1,-1,5,4,3,2], [0,0,4,3,2,1]),
-      shape("3rd fret · Emaj7-shape barre", [3,5,4,4,3,3], [1,4,2,3,1,1]),
-      shape("10th fret · Amaj7-shape barre", [-1,10,12,11,12,10], [0,1,3,2,4,1])
-    ],
-    more: [
-      shape("3rd fret · four-note spread", [3,-1,4,4,3,-1], [1,0,3,4,2,0]),
-      shape("3rd fret · upper-string inversion", [-1,-1,4,4,3,3], [0,0,2,3,1,1])
-    ]
-  }
-};
-
-const familiarShapes = [
-  { symbol: "C", name: "C major", degree: "I", pitches: [60, 64, 67], shapes: [
-    shape("Open position", [-1, 3, 2, 0, 1, 0], [0, 3, 2, 0, 1, 0]),
-    shape("Eighth position", [8, 10, 10, 9, 8, 8], [1, 3, 4, 2, 1, 1])
-  ] },
-  { symbol: "Dm", name: "D minor", degree: "ii", pitches: [62, 65, 69], shapes: [
-    shape("Open position", [-1, -1, 0, 2, 3, 1], [0, 0, 0, 2, 3, 1]),
-    shape("Fifth position", [-1, 5, 7, 7, 6, 5], [0, 1, 3, 4, 2, 1])
-  ] },
-  { symbol: "Em", name: "E minor", degree: "iii", pitches: [64, 67, 71], shapes: [
-    shape("Open position", [0, 2, 2, 0, 0, 0], [0, 2, 3, 0, 0, 0]),
-    shape("Seventh position", [-1, 7, 9, 9, 8, 7], [0, 1, 3, 4, 2, 1])
-  ] },
-  { symbol: "F", name: "F major", degree: "IV", pitches: [65, 69, 72], shapes: [
-    shape("First position", [1, 3, 3, 2, 1, 1], [1, 3, 4, 2, 1, 1]),
-    shape("Fifth position", [-1, -1, 7, 5, 6, 5], [0, 0, 3, 1, 2, 1])
-  ] },
-  { symbol: "G", name: "G major", degree: "V", pitches: [67, 71, 74], shapes: [
-    shape("Open position", [3, 2, 0, 0, 0, 3], [2, 1, 0, 0, 0, 3]),
-    shape("Third position", [3, 5, 5, 4, 3, 3], [1, 3, 4, 2, 1, 1])
-  ] },
-  { symbol: "Am", name: "A minor", degree: "vi", pitches: [69, 72, 76], shapes: [
-    shape("Open position", [-1, 0, 2, 2, 1, 0], [0, 0, 2, 3, 1, 0]),
-    shape("Fifth position", [5, 7, 7, 5, 5, 5], [1, 3, 4, 1, 1, 1])
-  ] },
-  { symbol: "Bdim", name: "B diminished", degree: "vii°", pitches: [71, 74, 77], shapes: [
-    shape("Second position", [-1, 2, 3, 4, 3, -1], [0, 1, 2, 4, 3, 0]),
-    shape("Upper-string triad", [-1, -1, -1, 7, 6, 7], [0, 0, 0, 2, 1, 3])
-  ] }
-];
-
-const cMajorSeventh = {
-  symbol: "Cmaj7", name: "C major seventh", pitches: [60, 64, 67, 71],
-  shapes: [
-    shape("Open position", [-1, 3, 2, 0, 0, 0], [0, 3, 2, 0, 0, 0]),
-    shape("Third position", [-1, 3, 5, 4, 5, 3], [0, 1, 3, 2, 4, 1]),
-    shape("Seventh position", [-1, -1, 10, 9, 8, 7], [0, 0, 4, 3, 2, 1]),
-    shape("Eighth position", [8, -1, 9, 9, 8, -1], [1, 0, 3, 4, 2, 0]),
-    shape("Twelfth position", [-1, 15, 14, 12, 12, 12], [0, 4, 3, 1, 1, 1])
-  ]
-};
-
 // Each scale uses its diatonic spelling, including E♯, B♯ or C♭ where needed.
 const scales = {
   major: [
@@ -156,100 +73,11 @@ function pitchClass(note) {
   return (natural[note[0]] + accidental(note) + 12) % 12;
 }
 
-function moveShape(template, baseRoot, root) {
-  const minimum = Math.min(...template.frets.filter(fret => fret >= 0));
-  const newMinimum = 1 + (minimum - 1 + root - baseRoot + 12) % 12;
-  const frets = template.frets.map(fret => fret < 0 ? fret : fret - minimum + newMinimum);
-  return shape("Position " + newMinimum, frets, template.fingers);
-}
-
-// Reuse familiar fingerings first. Transpose closed shapes for the other triads.
-const patterns = {
-  major: [
-    [5, familiarShapes[3].shapes[0]],
-    [2, shape("", [-1, 5, 7, 7, 7, 5], [0, 1, 2, 3, 4, 1])]
-  ],
-  minor: [[9, familiarShapes[5].shapes[1]], [2, familiarShapes[1].shapes[1]]],
-  diminished: familiarShapes[6].shapes.map(template => [11, template])
-};
-// Familiar open grips in standard tuning. Fret and finger codes run low to high.
-const openGrips = {
-  C: ["x32010","032010"], D: ["xx0232","000132"], E: ["022100","023100"],
-  G: ["320003","320004"], A: ["x02220","001230"],
-  Am: ["x02210","002310"], Dm: ["xx0231","000231"], Em: ["022000","023000"],
-  A7: ["x02020","002030"], B7: ["x21202","021304"], C7: ["x32310","032410"],
-  D7: ["xx0212","000213"], E7: ["020100","020100"], G7: ["320001","320001"],
-  Cmaj7: ["x32000","032000"], Dmaj7: ["xx0222","000111"], Emaj7: ["021100","031200"],
-  Fmaj7: ["xx3210","003210"], Gmaj7: ["320002","320001"], Amaj7: ["x02120","002130"],
-  Am7: ["x02010","002010"], Dm7: ["xx0211","000211"], Em7: ["020000","020000"],
-  Asus2: ["x02200","001200"], Dsus2: ["xx0230","000130"],
-  Asus4: ["x02230","001230"], Dsus4: ["xx0233","000134"], Esus4: ["022200","012300"],
-  Cadd9: ["x32033","021034"], E5: ["02xxxx","010000"],
-  A5: ["x02xxx","001000"], D5: ["xx02xx","000100"]
-};
-
 function neckPosition(grip) {
   const frets = grip.frets;
   if (frets.includes(0) && Math.max(...frets) <= 4) return 0;
   return Math.min(...frets.filter(fret => fret > 0));
 }
-
-function orderedGuitarShapes(chord, strings) {
-  const root = pitchClass(chord.notes[0]);
-  const suffix = chord.symbol.slice(chord.notes[0].length);
-  const standard = strings.every((pitch, i) => pitch === standardTuning[i]);
-  const reviewed = standard && reviewedGuitarShapes[chord.symbol];
-  const tones = chord.notes.map(pitchClass);
-  const source = reviewed ? [...reviewed.main, ...reviewed.more] :
-    standard ? chord.shapes : searchShapes(root, tones, strings);
-  const grips = [];
-  const offset = strings[0] - standardTuning[0];
-  const standardIntervals = strings.every((pitch, i) => pitch - standardTuning[i] === offset);
-  if (standardIntervals) {
-    const templateRoot = (root - offset % 12 + 12) % 12;
-    const entry = openGrips[tuningNoteNames[templateRoot] + suffix];
-    if (entry) grips.push(shape("Open position",
-      Array.from(entry[0], f => f === "x" ? -1 : Number(f)), Array.from(entry[1], Number)));
-    for (const grip of source) {
-      if (neckPosition(grip) || (reviewed && entry)) grips.push(grip);
-    }
-  } else {
-    // Open tunings can sound the entire chord, even with its fifth in the bass.
-    const openTones = new Set(strings.map(p => p % 12));
-    if (suffix !== "5" && openTones.size === tones.length && tones.every(pc => openTones.has(pc)))
-      grips.push(shape("Open strings", Array(6).fill(0), Array(6).fill(0)));
-    grips.push(...source);
-  }
-  const unique = new Map();
-  for (const grip of grips) {
-    const id = grip.frets.join(",");
-    if (!unique.has(id)) unique.set(id, grip);
-  }
-  return [...unique.values()].sort((a,b) => neckPosition(a) - neckPosition(b));
-}
-
-// Compact movable triads complement the existing full and barre shapes.
-const compactTriads = {
-  major: [
-    shape("", [-1,-1,-1,5,5,3], [0,0,0,2,3,1]),
-    shape("", [-1,-1,-1,9,8,8], [0,0,0,2,1,1]),
-    shape("", [-1,-1,-1,12,13,12], [0,0,0,1,2,1]),
-    shape("", [-1,-1,10,9,8,-1], [0,0,3,2,1,0])
-  ],
-  minor: [
-    shape("", [-1,-1,-1,5,4,3], [0,0,0,3,2,1]),
-    shape("", [-1,-1,-1,8,8,8], [0,0,0,1,1,1]),
-    shape("", [-1,-1,-1,12,13,11], [0,0,0,2,3,1]),
-    shape("", [-1,-1,10,8,8,-1], [0,0,3,1,1,0])
-  ],
-  diminished: [
-    shape("", [-1,-1,-1,5,4,2], [0,0,0,4,3,1]),
-    shape("", [-1,-1,-1,8,7,8], [0,0,0,2,1,3]),
-    shape("", [-1,-1,-1,11,13,11], [0,0,0,1,3,1]),
-    shape("", [-1,-1,10,8,7,-1], [0,0,4,2,1,0]),
-    shape("", [-1,6,4,5,-1,-1], [0,3,1,2,0,0])
-  ]
-};
 
 // Extend the last sounding string toward the treble with the nut or index barre.
 function completeTreble(grip, tones, strings) {
@@ -279,26 +107,6 @@ function completeTreble(grip, tones, strings) {
 
 }
 
-function guitarShapes(root, quality) {
-  const familiar = familiarShapes.find(chord =>
-    chord.pitches[0] % 12 === root && chord.name.endsWith(" " + quality));
-  const candidates = [
-    ...(familiar?.shapes || []),
-    ...patterns[quality].map(([base, template]) => moveShape(template, base, root)),
-    ...compactTriads[quality].map(template => moveShape(template, 0, root))
-  ];
-  const intervals = {major: [0,4,7], minor: [0,3,7], diminished: [0,3,6]}[quality];
-  const tones = intervals.map(n => (root + n) % 12);
-  const bySound = new Map();
-  for (const template of candidates.filter(Boolean)) {
-    const candidate = completeTreble(template, tones, standardTuning);
-    const pitches = candidate.frets.flatMap((fret, i) => fret < 0 ? [] : [standardTuning[i] + fret]);
-    const sound = pitches.sort((a, b) => a - b).join(",");
-    if (!bySound.has(sound)) bySound.set(sound, candidate);
-  }
-  return [...bySound.values()].slice(0, 5);
-}
-
 // Intervals are semitones above the root. A ninth is written as 14 even
 // when a particular instrument plays that note in a closer octave.
 const catalog = [
@@ -314,28 +122,6 @@ const catalog = [
 ];
 
 const shapeCache = new Map();
-function extendedShapes(root, suffix, tones) {
-  if (root === 0 && suffix === "maj7") return cMajorSeventh.shapes;
-  const found = searchShapes(root, tones, standardTuning);
-  if (suffix !== "sus2") return found;
-  const familiar = [
-    [9, [-1,0,2,2,0,0], [0,1,3,4,1,1]],
-    [2, [-1,-1,0,2,3,0], [0,0,1,3,4,1]]
-  ].map(([base, template, barre]) => {
-    const offset = (root - base + 12) % 12;
-    const frets = template.map(f => f < 0 ? -1 : f + offset);
-    const fingers = offset ? barre : template.map((f,i) => f > 0 ? barre[i] - 2 : 0);
-    return shape(offset ? "Position " + offset : "Open position", frets, fingers);
-  });
-  const unique = new Map();
-  for (const grip of [...familiar, ...found]) {
-    const id = grip.frets.join(",");
-    if (!unique.has(id)) unique.set(id, grip);
-  }
-  const position = grip => Math.min(...grip.frets.filter(f => f >= 0));
-  return [...unique.values()].slice(0,5).sort((a,b) => position(a) - position(b));
-}
-
 function searchShapes(root, tones, strings) {
   const key = [strings.join(","), root, tones.join(",")].join("|");
   if (shapeCache.has(key)) return shapeCache.get(key);
@@ -356,7 +142,7 @@ function searchShapes(root, tones, strings) {
       const stopped = frets.map((f, i) => ({ f, i })).filter(item => item.f > 0);
       if (power && played.length === 1 && played[0] % 12 !== root) return;
       if (new Set(played.map(n => n % 12)).size === tones.length &&
-          (!power || played[1] - played[0] === 7)) {
+          (!power || (played[1] - played[0] === 7 && (played.length === 2 || played[2] - played[0] === 12)))) {
         const first = Math.min(...stopped.map(item => item.f));
         const span = stopped.length ? Math.max(...frets) - first : 0;
         const open = frets.includes(0);
@@ -381,7 +167,7 @@ function searchShapes(root, tones, strings) {
             sound: power ? full.join(",") : sounding.sort((a,b) => a-b).join(","), grip });
         }
       }
-      if (power && frets.length >= 2) return;
+      if (power && frets.length >= 3) return;
       const next = start + frets.length;
       if (next < 6) for (const fret of choices[next]) extend(start, [...frets, fret]);
     }
@@ -415,10 +201,9 @@ function makeChords(root, mode) {
     const quality = fifth === 6 ? "diminished" : third === 3 ? "minor" : "major";
     const suffix = { diminished: "dim", minor: "m", major: "" }[quality];
     return { symbol: note + suffix, name: note + " " + quality, degree: degrees[mode][i],
-      notes, pitches, shapes: guitarShapes(pc, quality) };
+      notes, pitches };
   });
 }
-cMajorSeventh.notes = ["C", "E", "G", "B"];
 const standardTuning = [40, 45, 50, 55, 59, 64];
 const guitarPresets = {
   "E Standard": standardTuning,

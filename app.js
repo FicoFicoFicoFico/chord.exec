@@ -10,11 +10,6 @@ function chordTypeInKey(base, definition) {
     degree: base.degree + suffix.replace(/^m(?!aj)/, ""), notes, pitches, suffix, tones };
 }
 
-function prepareVoicings(chord) {
-  chord.shapes ??= extendedShapes(pitchClass(chord.notes[0]), chord.suffix, chord.tones);
-  return chord;
-}
-
 // Keep edits scoped to the current page and key. The diatonic triads also
 // drive Scales and Progressions, so always leave those source objects intact.
 const chordChoices = new Map();
@@ -45,10 +40,10 @@ function displayTypes(base) {
     else choices.set(base.symbol, option);
     if (choices.size) chordChoices.set(currentKey, choices);
     else chordChoices.delete(currentKey);
-    selected = prepareVoicings(option);
+    selected = option;
     render();
   });
-  selected = prepareVoicings(choices.get(base.symbol) ?? base);
+  selected = choices.get(base.symbol) ?? base;
   render();
 }
 
@@ -71,7 +66,7 @@ function pitchName(midi) {
   return note + octave;
 }
 
-function guitarDiagram({frets, fingers}) {
+function guitarDiagram({frets}) {
   const firstFret = frets.includes(0) ? 1 : Math.min(...frets.filter(fret => fret > 0));
   let diagram = "";
   for (let i = 0; i <= 4; i++) {
@@ -86,7 +81,6 @@ function guitarDiagram({frets, fingers}) {
     } else {
       const y = 42 + (fret - firstFret) * 24;
       diagram += `<circle cx="${x}" cy="${y}" r="9" fill="var(--accent)"/>`;
-      diagram += label(x, y + 4, fingers[index], 12, "#222222", "finger");
     }
     diagram += label(x, 148, stringLabel(index));
   });
@@ -223,30 +217,53 @@ byId("cards").addEventListener("click", async event => {
   }
 });
 
-function voicingCard(title, diagram, caption, hint, pitches, open, extra = false) {
+function voicingCard(title, diagram, caption, hint, pitches, open) {
   const playable = canPlayVoicing();
-  const visibility = extra ? "data-extra hidden" : "";
-  const details = `<details ${playable ? "" : visibility} ${open ? "open" : ""}><summary>
+  const details = `<details${open ? " open" : ""}><summary>
     <div class="card-head"><h3>${title}</h3></div>
     <svg class="diagram" viewBox="0 0 270 155" role="img" aria-label="${title}, ${caption}">${diagram}</svg>
     <div class="caption">${caption}</div>
     </summary><p class="hint">${hint}</p></details>`;
   if (!playable) return details;
-  return `<div class="playable-card" ${visibility}>${details}
+  return `<div class="playable-card">${details}
     <button class="play-voicing" type="button" data-pitches="${pitches.join(",")}" aria-label="Play voicing: ${title}">▶ Play</button>
     </div>`;
+}
+
+function orderedGuitarShapes(chord, strings) {
+  const root = pitchClass(chord.notes[0]);
+  const suffix = chord.symbol.slice(chord.notes[0].length);
+  const offset = strings[0] - standardTuning[0];
+  // Uniform tuning changes preserve every string interval and fret position.
+  if (strings.every((pitch, i) => pitch - standardTuning[i] === offset)) {
+    const templateRoot = (root - offset % 12 + 12) % 12;
+    const shapes = guitarVoicings[templateRoot][suffix];
+    if (shapes) return shapes;
+  }
+
+  const tones = chord.notes.map(pitchClass);
+  const generated = searchShapes(root, tones, strings);
+  const unique = new Map();
+  const openTones = new Set(strings.map(p => p % 12));
+  if (suffix !== "5" && openTones.size === tones.length && tones.every(pc => openTones.has(pc))) {
+    const frets = Array(6).fill(0);
+    unique.set(frets.join(","), {name: "Open strings", frets});
+  }
+  for (const grip of generated) {
+    const id = grip.frets.join(",");
+    if (!unique.has(id)) unique.set(id, grip);
+  }
+  return [...unique.values()].sort((a,b) => neckPosition(a) - neckPosition(b));
 }
 
 function renderVoicings(openCards) {
   const guitar = instrument === "guitar";
   const piano = guitar ? [] : pianoVoicings(selected);
-  const standard = guitar && tuning.every((pitch, i) => pitch === standardTuning[i]);
-  const reviewed = standard && reviewedGuitarShapes[selected.symbol];
   const shapes = guitar ? orderedGuitarShapes(selected, tuning) : [];
   byId("voicing-count").textContent = guitar ? shapes.length : piano.length;
   byId("tuning").textContent = guitar ? tuningName() + " · " + tuning.map(stringPitchName).join(" ") : "Piano · Keyboard";
   byId("legend").textContent = guitar
-    ? "× Muted string   ·   ○ Open string   ·   Expand a card for fingering"
+    ? "× Muted string   ·   ○ Open string   ·   Expand a card for sounding notes"
     : "Expand a card for hand placement and note names.";
   if (guitar) {
     if (!shapes.length) return "<p>No complete compact fingering found in this tuning.</p>";
@@ -258,12 +275,8 @@ function renderVoicings(openCards) {
       const bassName = toneName(bass);
       const title = bassName === selected.notes[0] ? voicing.name : voicing.name + " · " + selected.symbol + "/" + bassName;
       return voicingCard(title, guitarDiagram(voicing), caption,
-        "Sounding notes: " + sounding.join(" · ") + ". Fingers: 1 index to 4 little.", pitches, openCards[i], reviewed && i >= reviewed.main.length);
+        "Sounding notes: " + sounding.join(" · ") + ".", pitches, openCards[i]);
     });
-    if (reviewed && shapes.length > reviewed.main.length) {
-      cards.splice(reviewed.main.length, 0,
-        `<button id="more-voicings" type="button" aria-expanded="false">More voicings (${shapes.length - reviewed.main.length})</button>`);
-    }
     return cards.join("");
   }
   return piano.map(({ name, left, right }, i) => {
@@ -301,12 +314,6 @@ function render(openCards = []) {
     button.setAttribute("aria-pressed", String(button.textContent === selected.symbol));
   }
   byId("cards").innerHTML = renderVoicings(openCards);
-  const more = byId("more-voicings");
-  if (more) more.onclick = () => {
-    const expand = more.getAttribute("aria-expanded") === "false";
-    more.setAttribute("aria-expanded", String(expand));
-    for (const card of byId("cards").querySelectorAll("[data-extra]")) card.hidden = !expand;
-  };
 }
 
 function setTileLabel(tile, chord, degree, position = "") {
@@ -368,14 +375,12 @@ function variationChord(kind) {
   const root = pitchClass(name);
   if (!dominant) {
     return { symbol: name + "m", degree: "iv", name: name + " minor",
-      notes: [name, alteredNote(third, -1), fifth], pitches: [0,3,7].map(n => 60 + root + n),
-      shapes: guitarShapes(root, "minor") };
+      notes: [name, alteredNote(third, -1), fifth], pitches: [0,3,7].map(n => 60 + root + n) };
   }
   const intervals = [0,4,7,10];
   return { symbol: name + "7", degree: "V7", name: name + " dominant seventh",
     notes: [name, alteredNote(third, 1), fifth, chords[3].notes[0]],
-    pitches: intervals.map(n => 60 + root + n),
-    shapes: extendedShapes(root, "7", intervals.map(n => (root + n) % 12)) };
+    pitches: intervals.map(n => 60 + root + n) };
 }
 
 function selectStep(steps, index) {
@@ -384,12 +389,12 @@ function selectStep(steps, index) {
   const base = chords.find(chord => chord.notes[0] === preset.notes[0]);
   const tile = byId("sequence").children[index];
   const position = "Step " + (index + 1) + ", ";
-  selected = prepareVoicings(steps[index].chord);
+  selected = steps[index].chord;
   showTypeButtons(base, option => {
     if (option.symbol === preset.symbol) stepChoices.delete(slot);
     else stepChoices.set(slot, option.symbol.slice(base.notes[0].length));
     steps[index].chord = option;
-    selected = prepareVoicings(option);
+    selected = option;
     setTileLabel(tile, option, option.degree, position);
     render();
   }, preset);
@@ -459,13 +464,11 @@ function showPatterns() {
   byId("progression-list").replaceChildren();
   byId("filters").hidden = false;
   byId("matches").hidden = false;
-  const matches = progressionBook[mode].filter(pattern =>
-    (!byId("genre").value || pattern.genre === byId("genre").value) &&
-    (!byId("mood").value || pattern.mood === byId("mood").value) &&
-    (!byId("aesthetic").value || pattern.aesthetic === byId("aesthetic").value));
-  byId("matches").textContent = matches.length
-    ? matches.length + (matches.length === 1 ? " progression" : " progressions")
-    : "No matches. Clear a filter to see more progressions.";
+  for (const button of byId("filters").children) {
+    button.setAttribute("aria-pressed", String(button.value === selectedGenre));
+  }
+  const matches = progressionBook[mode].filter(pattern => !selectedGenre || pattern.genre === selectedGenre);
+  byId("matches").textContent = matches.length + (matches.length === 1 ? " progression" : " progressions");
   for (const pattern of matches) {
     const sequence = patternSequence(pattern);
     const button = document.createElement("button");
@@ -485,30 +488,27 @@ function showPatterns() {
     byId("progression-list").append(button);
   }
 }
-function setFilterChoices() {
-  for (const id of ["genre", "mood", "aesthetic"]) {
-    const select = byId(id);
-    const previous = select.value;
-    const values = [...new Set(progressionBook[mode].map(pattern => pattern[id]).filter(Boolean))].sort();
-    select.replaceChildren();
-    for (const value of ["", ...values]) {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = value || ({ genre: "All genres", mood: "All moods", aesthetic: "All aesthetics" })[id];
-      select.append(option);
-    }
-    select.value = values.includes(previous) ? previous : "";
+
+let selectedGenre = "";
+function buildGenreButtons() {
+  const genres = [...new Set(progressionBook[mode].map(pattern => pattern.genre))].sort();
+  if (!genres.includes(selectedGenre)) selectedGenre = "";
+  const filters = byId("filters");
+  filters.replaceChildren();
+  for (const genre of ["", ...genres]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.value = genre;
+    button.textContent = genre || "All";
+    button.onclick = () => {
+      if (selectedGenre === genre) return;
+      selectedGenre = genre;
+      showPatterns();
+      saveScreen("replaceState", "library");
+    };
+    filters.append(button);
   }
 }
-byId("aesthetic").onchange = showPatterns;
-byId("genre").onchange = showPatterns;
-byId("mood").onchange = showPatterns;
-byId("clear-filters").onclick = () => {
-  byId("aesthetic").value = "";
-  byId("genre").value = "";
-  byId("mood").value = "";
-  showPatterns();
-};
 
 let pendingListKey = null;
 function returnToCurrentList() {
@@ -582,7 +582,7 @@ function openLibrary(inPlace = false) {
   byId("types").hidden = !isChords;
   byId("workbench").hidden = browse === "scales";
   if (browse === "progressions") {
-    setFilterChoices();
+    buildGenreButtons();
     if (activePattern) showPattern();
     else showPatterns();
   }
@@ -624,8 +624,6 @@ function updateKeyControls(root) {
   byId("key-summary").textContent = currentKey;
 }
 
-const filterIds = ["genre", "mood", "aesthetic"];
-
 let fromFinder = false;
 function openFinderScale() {
   const params = new URLSearchParams(location.search);
@@ -654,7 +652,7 @@ function saveScreen(method, screen) {
   const {root, mode, browse} = selection.elements;
   history[method]({
     app: "chord-prog", screen, root: root.value, mode: mode.value, browse: browse.value,
-    filters: filterIds.map(id => byId(id).value),
+    genre: selectedGenre,
     pattern: screen === "pattern" ? activePattern.name : null,
     variation: useVariation, step: stepIndex,
     fromFinder, scaleView: browse.value === "scales" ? { instrument, family: scaleFamily, fullFretboard, rangeIndex } : null,
@@ -665,6 +663,7 @@ function saveScreen(method, screen) {
 function restoreScreen(state) {
   if (state?.app !== "chord-prog") return;
   fromFinder = Boolean(state.fromFinder);
+  selectedGenre = state.genre ?? state.filters?.[0] ?? "";
   for (const id of ["root", "mode", "browse"]) selection.elements[id].value = state[id];
   updatePicker();
   if (state.screen === "picker") {
@@ -684,8 +683,6 @@ function restoreScreen(state) {
   }
   if (browse === "chords" && chords[state.degree]) displayTypes(chords[state.degree]);
   if (browse !== "progressions") return;
-  filterIds.forEach((id, i) => { byId(id).value = state.filters[i]; });
-  showPatterns();
   const pattern = progressionBook[mode].find(item => item.name === state.pattern);
   if (state.screen === "pattern" && pattern) {
     activePattern = pattern;
@@ -735,10 +732,9 @@ if (globalThis.history) {
   });
   // Update the current entry for inline edits without adding Back steps.
   byId("library").addEventListener("click", event => {
-    if (event.target.closest("#tiles, #sequence, #variation, #clear-filters, #scale-browser button"))
+    if (event.target.closest("#tiles, #sequence, #variation, #scale-browser button"))
       saveScreen("replaceState", history.state.screen);
   });
-  byId("filters").addEventListener("change", () => saveScreen("replaceState", "library"));
 }
 
 setupTuningEditor(() => {

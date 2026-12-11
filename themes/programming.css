@@ -38,7 +38,7 @@ header { background: var(--bg); border-color: var(--edge); }
 .key-preview p { color: var(--muted); }
 .choices span, .switch, #notes span { background: #0b2b10; }
 .choices span { border-radius: 0; }
-.tile:hover, #types button:hover { background-color: #15391b; }
+.tile:hover, :is(#types, #filters) button:hover { background-color: #15391b; }
 #enter { background: var(--green); border-color: var(--green); }
 .tile span, .caption, select, svg text { font-family: var(--mono); }
 .finder-targets [data-root=true] span, #finder-keys button[data-root=true] span { box-shadow: 0 0 0 2px var(--bg); }
@@ -49,7 +49,7 @@ header { background: var(--bg); border-color: var(--edge); }
 /* Square surfaces and controls; instrument markers retain their geometry. */
 .start-panel, .finder-intro, .finder-link, .finder-scroll, #scale-map,
 .tile, .progression-card, details, .switch, .switch button,
-#types button, #notes span, .tags span, #filters select, #clear-filters,
+:is(#types, #filters) button, #notes span, .tags span, 
 #back, #all-progressions, #reset-chords, #variation, #enter, #finder-clear,
 #tuning-editor button, #key-controls button, .scale-positions button, .finder-shift button,
 .finder-barres > *, .finder-targets button:focus-visible, #finder-keys button,

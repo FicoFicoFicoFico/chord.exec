@@ -16,6 +16,7 @@
   <script defer src="chords.js"></script>
   <script defer src="progressions.js"></script>
   <script defer src="scale-view.js"></script>
+  <script defer src="guitar-voicings.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -136,12 +137,7 @@
     <section id="progression-browser" hidden aria-labelledby="progression-title">
       <button id="all-progressions" hidden type="button">All progressions</button>
       <h2 id="progression-title" tabindex="-1">Progressions</h2>
-      <div id="filters">
-        <label>Genre <select id="genre"></select></label>
-        <label>Mood <select id="mood"></select></label>
-        <label>Aesthetic <select id="aesthetic"></select></label>
-        <button id="clear-filters" type="button">Clear filters</button>
-      </div>
+      <div id="filters" role="group" aria-label="Filter progressions by genre"></div>
       <p id="matches" role="status"></p>
       <div id="progression-list"></div>
       <div id="sequence" class="tiles" role="group" aria-label="Chords in sequence"></div>
